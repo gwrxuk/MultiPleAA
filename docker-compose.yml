@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  mama:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mama-portfolio
+    image: mama-portfolio:latest
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./results:/app/results
+      - ./config:/app/config
+    environment:
+      - PYTHONPATH=/app
+      - CUDA_VISIBLE_DEVICES=0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: python main.py --mode train
+
+  mama-cpu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mama-portfolio-cpu
+    image: mama-portfolio:latest
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./results:/app/results
+      - ./config:/app/config
+    environment:
+      - PYTHONPATH=/app
+      - CUDA_VISIBLE_DEVICES=-1
+    command: python main.py --mode train --device cpu
+
+  tensorboard:
+    image: tensorflow/tensorflow:latest
+    container_name: mama-tensorboard
+    ports:
+      - "6006:6006"
+    volumes:
+      - ./logs:/logs
+    command: tensorboard --logdir=/logs --host=0.0.0.0
+
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mama-jupyter
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./:/app
+      - ./data:/app/data
+      - ./models:/app/models
+    environment:
+      - PYTHONPATH=/app
+    command: jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token=''
+

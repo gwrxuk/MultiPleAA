@@ -1,0 +1,160 @@
+# MAMA Framework Configuration
+# Multi-Asset Multi-Agent RL for Portfolio Management
+
+# General Settings
+general:
+  seed: 42
+  device: "cuda"  # cuda or cpu
+  log_level: "INFO"
+  save_dir: "./models"
+  log_dir: "./logs"
+  results_dir: "./results"
+
+# Data Configuration
+data:
+  # Asset Classes
+  stocks:
+    source: "sp100"  # S&P 100 index
+    securities: ["AAPL", "NVDA", "AMZN", "GOOGL", "MSFT", "META", "TSLA", "BRK-B", "JPM", "V"]
+  
+  bonds:
+    treasuries: ["BIL", "SGOV", "IEF", "VGIT", "SHY", "TLT"]
+    etfs: ["BND", "AGG", "LQD", "HYG", "TIP", "MUB"]
+  
+  commodities:
+    securities: ["GLD", "SLV", "USO", "UNG", "DBC", "PDBC"]
+  
+  # Time periods
+  start_date: "2015-01-01"
+  end_date: "2024-12-31"
+  train_ratio: 0.8
+  
+  # Preprocessing
+  sliding_window: 20  # Nw in paper
+  robust_scale: true
+
+# Graph Construction
+graph:
+  # Simple graph
+  edge_filter_ratio: 20  # ξ% - for assets > 50 securities
+  edge_filter_ratio_small: 40  # ξ% - for assets <= 50 securities
+  
+  # Hypergraph
+  k_neighbors: 5  # K for K-nearest neighbor clustering
+  
+  # Graph learning
+  gat_layers: 2  # for assets > 50 securities
+  gat_layers_small: 1  # for assets <= 50 securities
+  hconv_layers: 2
+  hconv_layers_small: 1
+  gat_heads: 4
+  hconv_heads: 4
+
+# GNN-based SRL Configuration
+gnn_srl:
+  hidden_dim: 64
+  output_dim: 32
+  gru_layers: 1
+  dropout: 0.1
+  
+  # Ranking loss
+  margin: 0.1
+  
+  # EWC (Elastic Weight Consolidation)
+  ewc_lambda: 1000
+
+# RNN-based SRL Configuration
+rnn_srl:
+  hidden_dim: 64
+  output_dim: 32
+  gru_layers: 1
+  dropout: 0.1
+
+# Intra-Asset RL (TD3)
+intra_asset_rl:
+  # Actor Network
+  actor_hidden_dims: [256, 128]
+  
+  # Critic Networks
+  critic_hidden_dims: [256, 128]
+  
+  # TD3 Parameters
+  gamma: 0.99  # discount factor
+  tau: 0.005  # soft update coefficient
+  actor_lr: 0.0003
+  critic_lr: 0.0003
+  
+  # Exploration noise
+  exploration_noise: 0.1  # σ
+  policy_noise: 0.2  # σ'
+  noise_clip: 0.5  # c
+  
+  # Dynamic delay
+  delay_alpha: 3  # α
+  delay_beta: 2  # β
+  
+  # Replay buffer
+  buffer_size: 100000
+  batch_size: 64
+  
+  # Training
+  pretrain_epochs: 50
+  train_epochs: 100
+  
+  # Security selection
+  top_k_sg: 5  # KSG
+  top_k_hg: 5  # KHG
+  top_k_a: 5   # KA
+
+# Inter-Asset RL (TD3)
+inter_asset_rl:
+  # Actor Network
+  actor_hidden_dims: [256, 128]
+  
+  # Critic Networks
+  critic_hidden_dims: [256, 128]
+  
+  # TD3 Parameters
+  gamma: 0.99
+  tau: 0.005
+  actor_lr: 0.0003
+  critic_lr: 0.0003
+  
+  # Exploration noise
+  exploration_noise: 0.1
+  policy_noise: 0.2
+  noise_clip: 0.5
+  
+  # Dynamic delay
+  delay_alpha: 3
+  delay_beta: 2
+  
+  # Replay buffer
+  buffer_size: 100000
+  batch_size: 64
+  
+  # Training
+  train_epochs: 100
+  
+  # EWC for continual learning
+  ewc_lambda: 1000
+
+# Portfolio Construction
+portfolio:
+  initial_balance: 10000
+  transaction_cost: 0.001  # ξ = 0.1%
+  rebalance_frequency: "daily"
+  long_only: true
+
+# Evaluation Metrics
+evaluation:
+  metrics: ["return_rate", "sharpe_ratio", "max_drawdown", "cagr", "calmar_ratio"]
+  risk_free_rate: 0.02
+  trading_days_per_year: 252
+
+# Walk-Forward Testing
+walk_forward:
+  num_phases: 8
+  train_days_per_phase: 502
+  test_days_per_phase: 124
+
