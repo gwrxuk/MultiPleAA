@@ -126,11 +126,11 @@ dmypy.json
 *.swo
 *~
 
-# Project specific
-data/
-models/
-logs/
-results/
+# Project specific - generated directories (not source code)
+/data/
+/models/
+/logs/
+/results/
 *.csv
 *.pt
 *.pth
